@@ -36,8 +36,7 @@ class _BrowserScreenState extends State<BrowserScreen> {
       onPopInvokedWithResult: (didPop, result) async {
         if (didPop) return;
         final handled = await manager.handleSystemBack();
-        if (!handled && context.mounted &&
-            defaultTargetPlatform == TargetPlatform.android) {
+        if (!handled && context.mounted) {
           await SystemNavigator.pop();
         }
       },
