@@ -1,0 +1,83 @@
+{
+  "@@locale": "es",
+
+  "appTitle": "Trae Browser",
+
+  "newTab": "Nueva pestaña",
+  "newIncognitoTab": "Nueva pestaña de incógnito",
+  "closeAllTabs": "Cerrar todas las pestañas",
+
+  "searchOrEnterUrl": "Buscar o escribir una URL",
+  "addBookmark": "Añadir marcador",
+  "menu": "Menú",
+  "moreActions": "Más",
+
+  "back": "Atrás",
+  "forward": "Adelante",
+  "home": "Inicio",
+  "refresh": "Recargar",
+  "stop": "Detener",
+
+  "incognitoBanner": "Incógnito: no se guardan el historial ni las cookies",
+
+  "bookmarks": "Marcadores",
+  "history": "Historial",
+  "downloads": "Descargas",
+  "settings": "Ajustes",
+
+  "noBookmarks": "Aún no hay marcadores",
+  "noHistory": "Aún no hay historial",
+  "noDownloads": "Aún no hay descargas",
+
+  "open": "Abrir",
+  "delete": "Eliminar",
+  "save": "Guardar",
+  "cancel": "Cancelar",
+  "clear": "Borrar",
+  "close": "Cerrar",
+  "clearList": "Borrar lista",
+  "clearAll": "Borrar todo",
+
+  "completed": "Completado",
+  "canceled": "Cancelado",
+  "downloadFailed": "Error en la descarga",
+  "downloadFailedWithError": "Error en la descarga: {error}",
+  "cannotOpenFile": "No se puede abrir este archivo: {error}",
+
+  "today": "Hoy",
+  "yesterday": "Ayer",
+
+  "clearHistoryTitle": "Borrar historial",
+  "clearHistoryMessage": "¿Borrar todo el historial de navegación? No se puede deshacer.",
+
+  "searchEngineSection": "Motor de búsqueda",
+  "homeSection": "Página de inicio",
+  "privacySection": "Privacidad",
+  "languageSection": "Idioma",
+  "aboutSection": "Acerca de",
+
+  "languageSystem": "Predeterminado del sistema",
+  "languageEnglish": "English",
+  "languageChinese": "中文",
+  "languageSpanish": "Español",
+  "languageChanged": "Idioma actualizado",
+
+  "homeAddress": "Dirección de la página de inicio",
+  "homeSaved": "Página de inicio guardada",
+
+  "clearBrowsingData": "Borrar datos de navegación",
+  "clearBrowsingDataSubtitle": "Borrar historial, descargas, cookies y caché",
+  "clearBrowsingDataTitle": "Borrar datos de navegación",
+  "clearBrowsingDataMessage":
+      "Se borrarán el historial, la lista de descargas, las cookies y la caché. ¿Continuar?",
+  "browsingDataCleared": "Datos de navegación borrados",
+
+  "aboutVersion": "Versión 1.1.0 · Hecho con Flutter + InAppWebView",
+
+  "privateSearchTitle": "Búsqueda privada",
+  "privateSearchHint": "Buscar de forma privada",
+  "privateSearchBanner": "Modo privado · no se guarda nada",
+  "privateSearchEmpty":
+      "Búsqueda privada. Las consultas no se guardan en el historial ni en este dispositivo.",
+  "privateSearchUnlocked": "Búsqueda privada desbloqueada"
+}

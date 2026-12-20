@@ -8,14 +8,14 @@ import '../models/history_entry.dart';
 
 /// Persistence layer for bookmarks, history, downloads and settings.
 ///
-/// Everything is stored as JSON strings in [SharedPreferences], which works
-/// identically on Android and on desktop (Windows / Linux / macOS).
+/// Everything is stored as JSON strings in [SharedPreferences] on Android.
 class StorageService {
   static const _kBookmarks = 'trae_browser.bookmarks.v1';
   static const _kHistory = 'trae_browser.history.v1';
   static const _kDownloads = 'trae_browser.downloads.v1';
   static const _kSearchEngine = 'trae_browser.settings.searchEngine';
   static const _kHomeUrl = 'trae_browser.settings.homeUrl';
+  static const _kLocaleCode = 'trae_browser.settings.locale';
 
   Future<SharedPreferences>? _prefs;
 
@@ -74,4 +74,10 @@ class StorageService {
 
   Future<void> saveHomeUrl(String url) async =>
       (await _instance).setString(_kHomeUrl, url);
+
+  Future<String?> loadLocaleCode() async =>
+      (await _instance).getString(_kLocaleCode);
+
+  Future<void> saveLocaleCode(String code) async =>
+      (await _instance).setString(_kLocaleCode, code);
 }

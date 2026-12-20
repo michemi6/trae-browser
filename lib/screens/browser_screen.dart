@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../l10n/app_localizations.dart';
 import '../state/browser_manager.dart';
 import '../widgets/browser_view.dart';
 import '../widgets/tab_strip.dart';
@@ -30,6 +31,7 @@ class _BrowserScreenState extends State<BrowserScreen> {
     final manager = context.watch<BrowserManager>();
     final tab = manager.activeTab;
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
 
     return PopScope(
       canPop: false,
@@ -55,7 +57,7 @@ class _BrowserScreenState extends State<BrowserScreen> {
           ),
           actions: [
             IconButton(
-              tooltip: '添加书签',
+              tooltip: l10n.addBookmark,
               icon: Icon(
                 (tab != null && tab.url.isNotEmpty && manager.isBookmarked(tab.url))
                     ? Icons.star
@@ -66,7 +68,7 @@ class _BrowserScreenState extends State<BrowserScreen> {
                   : () => manager.toggleBookmark(tab.title, tab.url),
             ),
             IconButton(
-              tooltip: '菜单',
+              tooltip: l10n.menu,
               icon: const Icon(Icons.more_vert),
               onPressed: () => _showOverflowSheet(manager),
             ),
@@ -104,7 +106,7 @@ class _BrowserScreenState extends State<BrowserScreen> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        '无痕模式：不会保存浏览历史与 Cookie',
+                        l10n.incognitoBanner,
                         style: theme.textTheme.bodySmall,
                       ),
                     ),
@@ -131,27 +133,27 @@ class _BrowserScreenState extends State<BrowserScreen> {
               child: Row(
                 children: [
                   IconButton(
-                    tooltip: '后退',
+                    tooltip: l10n.back,
                     icon: const Icon(Icons.arrow_back),
                     onPressed: (tab?.canGoBack ?? false)
                         ? () => manager.goBack()
                         : null,
                   ),
                   IconButton(
-                    tooltip: '前进',
+                    tooltip: l10n.forward,
                     icon: const Icon(Icons.arrow_forward),
                     onPressed: (tab?.canGoForward ?? false)
                         ? () => manager.goForward()
                         : null,
                   ),
                   IconButton(
-                    tooltip: '主页',
+                    tooltip: l10n.home,
                     icon: const Icon(Icons.home_outlined),
                     onPressed: () => manager.goHome(),
                   ),
                   const Spacer(),
                   IconButton(
-                    tooltip: (tab?.isLoading ?? false) ? '停止' : '刷新',
+                    tooltip: (tab?.isLoading ?? false) ? l10n.stop : l10n.refresh,
                     icon: Icon(
                       (tab?.isLoading ?? false) ? Icons.close : Icons.refresh,
                     ),
@@ -160,12 +162,12 @@ class _BrowserScreenState extends State<BrowserScreen> {
                         : () => manager.reload(),
                   ),
                   IconButton(
-                    tooltip: '新标签页',
+                    tooltip: l10n.newTab,
                     icon: const Icon(Icons.add_box_outlined),
                     onPressed: () => manager.newTab(),
                   ),
                   IconButton(
-                    tooltip: '更多',
+                    tooltip: l10n.moreActions,
                     icon: const Icon(Icons.more_horiz),
                     onPressed: () => _showOverflowSheet(manager),
                   ),
@@ -179,6 +181,7 @@ class _BrowserScreenState extends State<BrowserScreen> {
   }
 
   void _showOverflowSheet(BrowserManager manager) {
+    final l10n = AppLocalizations.of(context);
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -188,7 +191,7 @@ class _BrowserScreenState extends State<BrowserScreen> {
           children: [
             ListTile(
               leading: const Icon(Icons.visibility_off_outlined),
-              title: const Text('新建无痕标签页'),
+              title: Text(l10n.newIncognitoTab),
               onTap: () {
                 Navigator.pop(sheetContext);
                 manager.newTab(incognito: true);
@@ -196,7 +199,7 @@ class _BrowserScreenState extends State<BrowserScreen> {
             ),
             ListTile(
               leading: const Icon(Icons.star_border),
-              title: const Text('书签'),
+              title: Text(l10n.bookmarks),
               onTap: () {
                 Navigator.pop(sheetContext);
                 _push(const BookmarksScreen());
@@ -204,7 +207,7 @@ class _BrowserScreenState extends State<BrowserScreen> {
             ),
             ListTile(
               leading: const Icon(Icons.history),
-              title: const Text('历史记录'),
+              title: Text(l10n.history),
               onTap: () {
                 Navigator.pop(sheetContext);
                 _push(const HistoryScreen());
@@ -212,7 +215,7 @@ class _BrowserScreenState extends State<BrowserScreen> {
             ),
             ListTile(
               leading: const Icon(Icons.download_outlined),
-              title: const Text('下载内容'),
+              title: Text(l10n.downloads),
               onTap: () {
                 Navigator.pop(sheetContext);
                 _push(const DownloadsScreen());
@@ -220,7 +223,7 @@ class _BrowserScreenState extends State<BrowserScreen> {
             ),
             ListTile(
               leading: const Icon(Icons.settings_outlined),
-              title: const Text('设置'),
+              title: Text(l10n.settings),
               onTap: () {
                 Navigator.pop(sheetContext);
                 _push(const SettingsScreen());
@@ -229,7 +232,7 @@ class _BrowserScreenState extends State<BrowserScreen> {
             const Divider(height: 1),
             ListTile(
               leading: const Icon(Icons.tab_unselected_outlined),
-              title: const Text('关闭全部标签页'),
+              title: Text(l10n.closeAllTabs),
               onTap: () {
                 Navigator.pop(sheetContext);
                 manager.closeAllTabs();
@@ -252,6 +255,7 @@ class _AppDrawer extends StatelessWidget {
   Widget build(BuildContext context) {
     final manager = context.read<BrowserManager>();
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
 
     return Drawer(
       child: ListView(
@@ -267,7 +271,7 @@ class _AppDrawer extends StatelessWidget {
                     size: 36, color: theme.colorScheme.onPrimaryContainer),
                 const SizedBox(height: 8),
                 Text(
-                  'Trae Browser',
+                  l10n.appTitle,
                   style: theme.textTheme.titleLarge?.copyWith(
                     color: theme.colorScheme.onPrimaryContainer,
                   ),
@@ -277,7 +281,7 @@ class _AppDrawer extends StatelessWidget {
           ),
           ListTile(
             leading: const Icon(Icons.add),
-            title: const Text('新标签页'),
+            title: Text(l10n.newTab),
             onTap: () {
               Navigator.pop(context);
               manager.newTab();
@@ -285,7 +289,7 @@ class _AppDrawer extends StatelessWidget {
           ),
           ListTile(
             leading: const Icon(Icons.visibility_off_outlined),
-            title: const Text('新建无痕标签页'),
+            title: Text(l10n.newIncognitoTab),
             onTap: () {
               Navigator.pop(context);
               manager.newTab(incognito: true);
@@ -294,7 +298,7 @@ class _AppDrawer extends StatelessWidget {
           const Divider(),
           ListTile(
             leading: const Icon(Icons.star_border),
-            title: const Text('书签'),
+            title: Text(l10n.bookmarks),
             onTap: () {
               Navigator.pop(context);
               onOpen(const BookmarksScreen());
@@ -302,7 +306,7 @@ class _AppDrawer extends StatelessWidget {
           ),
           ListTile(
             leading: const Icon(Icons.history),
-            title: const Text('历史记录'),
+            title: Text(l10n.history),
             onTap: () {
               Navigator.pop(context);
               onOpen(const HistoryScreen());
@@ -310,7 +314,7 @@ class _AppDrawer extends StatelessWidget {
           ),
           ListTile(
             leading: const Icon(Icons.download_outlined),
-            title: const Text('下载内容'),
+            title: Text(l10n.downloads),
             onTap: () {
               Navigator.pop(context);
               onOpen(const DownloadsScreen());
@@ -319,7 +323,7 @@ class _AppDrawer extends StatelessWidget {
           const Divider(),
           ListTile(
             leading: const Icon(Icons.settings_outlined),
-            title: const Text('设置'),
+            title: Text(l10n.settings),
             onTap: () {
               Navigator.pop(context);
               onOpen(const SettingsScreen());

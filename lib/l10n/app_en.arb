@@ -1,0 +1,93 @@
+{
+  "@@locale": "en",
+
+  "appTitle": "Trae Browser",
+
+  "newTab": "New tab",
+  "newIncognitoTab": "New incognito tab",
+  "closeAllTabs": "Close all tabs",
+
+  "searchOrEnterUrl": "Search or enter a URL",
+  "addBookmark": "Add bookmark",
+  "menu": "Menu",
+  "moreActions": "More",
+
+  "back": "Back",
+  "forward": "Forward",
+  "home": "Home",
+  "refresh": "Reload",
+  "stop": "Stop",
+
+  "incognitoBanner": "Incognito: browsing history and cookies are not saved",
+
+  "bookmarks": "Bookmarks",
+  "history": "History",
+  "downloads": "Downloads",
+  "settings": "Settings",
+
+  "noBookmarks": "No bookmarks yet",
+  "noHistory": "No history yet",
+  "noDownloads": "No downloads yet",
+
+  "open": "Open",
+  "delete": "Delete",
+  "save": "Save",
+  "cancel": "Cancel",
+  "clear": "Clear",
+  "close": "Close",
+  "clearList": "Clear list",
+  "clearAll": "Clear all",
+
+  "completed": "Completed",
+  "canceled": "Canceled",
+  "downloadFailed": "Download failed",
+  "downloadFailedWithError": "Download failed: {error}",
+  "@downloadFailedWithError": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "cannotOpenFile": "Cannot open this file: {error}",
+  "@cannotOpenFile": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+
+  "today": "Today",
+  "yesterday": "Yesterday",
+
+  "clearHistoryTitle": "Clear history",
+  "clearHistoryMessage": "Clear all browsing history? This cannot be undone.",
+
+  "searchEngineSection": "Search engine",
+  "homeSection": "Home page",
+  "privacySection": "Privacy",
+  "languageSection": "Language",
+  "aboutSection": "About",
+
+  "languageSystem": "System default",
+  "languageEnglish": "English",
+  "languageChinese": "中文",
+  "languageSpanish": "Español",
+  "languageChanged": "Language updated",
+
+  "homeAddress": "Home page address",
+  "homeSaved": "Home page saved",
+
+  "clearBrowsingData": "Clear browsing data",
+  "clearBrowsingDataSubtitle": "Clear history, downloads list, cookies and cache",
+  "clearBrowsingDataTitle": "Clear browsing data",
+  "clearBrowsingDataMessage":
+      "This will clear history, the downloads list, cookies and cache. Continue?",
+  "browsingDataCleared": "Browsing data cleared",
+
+  "aboutVersion": "Version 1.1.0 · Built with Flutter + InAppWebView",
+
+  "privateSearchTitle": "Private Search",
+  "privateSearchHint": "Search privately",
+  "privateSearchBanner": "Private mode · nothing is saved",
+  "privateSearchEmpty":
+      "Private search. Queries are not written to history and are not kept on this device.",
+  "privateSearchUnlocked": "Private search unlocked"
+}

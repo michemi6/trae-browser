@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:provider/provider.dart';
 
+import 'l10n/app_localizations.dart';
 import 'screens/browser_screen.dart';
 import 'services/download_service.dart';
 import 'services/storage_service.dart';
@@ -24,7 +25,7 @@ Future<void> main() async {
   runApp(TraeBrowserApp(manager: manager));
 }
 
-/// Root widget: injects the [BrowserManager] and sets up theming.
+/// Root widget: injects the [BrowserManager], wires up localization and theming.
 class TraeBrowserApp extends StatelessWidget {
   const TraeBrowserApp({super.key, required this.manager});
 
@@ -34,21 +35,29 @@ class TraeBrowserApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return ChangeNotifierProvider.value(
       value: manager,
-      child: MaterialApp(
-        title: 'Trae Browser',
-        debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          useMaterial3: true,
-          colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF2563EB)),
-        ),
-        darkTheme: ThemeData(
-          useMaterial3: true,
-          colorScheme: ColorScheme.fromSeed(
-            seedColor: const Color(0xFF2563EB),
-            brightness: Brightness.dark,
+      // Consumer so a language change in Settings rebuilds [MaterialApp] with
+      // the new locale.
+      child: Consumer<BrowserManager>(
+        builder: (context, manager, _) => MaterialApp(
+          onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
+          debugShowCheckedModeBanner: false,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: manager.locale, // null => follow the device language
+          theme: ThemeData(
+            useMaterial3: true,
+            colorScheme:
+                ColorScheme.fromSeed(seedColor: const Color(0xFF2563EB)),
           ),
+          darkTheme: ThemeData(
+            useMaterial3: true,
+            colorScheme: ColorScheme.fromSeed(
+              seedColor: const Color(0xFF2563EB),
+              brightness: Brightness.dark,
+            ),
+          ),
+          home: const BrowserScreen(),
         ),
-        home: const BrowserScreen(),
       ),
     );
   }

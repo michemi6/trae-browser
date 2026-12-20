@@ -46,3 +46,7 @@ app.*.map.json
 # tools/scaffold_android.sh so that binary gradle wrapper / launcher icons do
 # not have to be committed and always match the installed Flutter version.
 /android/
+
+# Localizations are generated from the ARB files by `flutter gen-l10n`
+# (run automatically by `flutter pub get` / `flutter build`).
+lib/l10n/app_localizations*.dart

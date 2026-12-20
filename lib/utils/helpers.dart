@@ -48,14 +48,19 @@ String dayKey(DateTime date) =>
     '${date.month.toString().padLeft(2, '0')}-'
     '${date.day.toString().padLeft(2, '0')}';
 
-/// Human friendly label for a history day group.
-String dayLabel(DateTime date) {
+/// Human friendly label for a history day group. The localized
+/// [today]/[yesterday] strings are supplied by the caller.
+String dayLabel(
+  DateTime date, {
+  required String today,
+  required String yesterday,
+}) {
   final now = DateTime.now();
-  final today = DateTime(now.year, now.month, now.day);
+  final current = DateTime(now.year, now.month, now.day);
   final that = DateTime(date.year, date.month, date.day);
-  final diff = today.difference(that).inDays;
-  if (diff == 0) return '今天';
-  if (diff == 1) return '昨天';
+  final diff = current.difference(that).inDays;
+  if (diff == 0) return today;
+  if (diff == 1) return yesterday;
   return dayKey(date);
 }
 

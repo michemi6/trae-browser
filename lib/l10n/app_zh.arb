@@ -1,0 +1,81 @@
+{
+  "@@locale": "zh",
+
+  "appTitle": "Trae Browser",
+
+  "newTab": "新标签页",
+  "newIncognitoTab": "新建无痕标签页",
+  "closeAllTabs": "关闭全部标签页",
+
+  "searchOrEnterUrl": "搜索或输入网址",
+  "addBookmark": "添加书签",
+  "menu": "菜单",
+  "moreActions": "更多",
+
+  "back": "后退",
+  "forward": "前进",
+  "home": "主页",
+  "refresh": "刷新",
+  "stop": "停止",
+
+  "incognitoBanner": "无痕模式：不会保存浏览历史与 Cookie",
+
+  "bookmarks": "书签",
+  "history": "历史记录",
+  "downloads": "下载内容",
+  "settings": "设置",
+
+  "noBookmarks": "还没有书签",
+  "noHistory": "暂无历史记录",
+  "noDownloads": "暂无下载",
+
+  "open": "打开",
+  "delete": "删除",
+  "save": "保存",
+  "cancel": "取消",
+  "clear": "清除",
+  "close": "关闭",
+  "clearList": "清除列表",
+  "clearAll": "清除全部",
+
+  "completed": "已完成",
+  "canceled": "已取消",
+  "downloadFailed": "下载失败",
+  "downloadFailedWithError": "下载失败：{error}",
+  "cannotOpenFile": "无法打开该文件：{error}",
+
+  "today": "今天",
+  "yesterday": "昨天",
+
+  "clearHistoryTitle": "清除历史记录",
+  "clearHistoryMessage": "确定要清除全部浏览历史吗？此操作无法撤销。",
+
+  "searchEngineSection": "搜索引擎",
+  "homeSection": "主页",
+  "privacySection": "隐私",
+  "languageSection": "语言",
+  "aboutSection": "关于",
+
+  "languageSystem": "跟随系统",
+  "languageEnglish": "English",
+  "languageChinese": "中文",
+  "languageSpanish": "Español",
+  "languageChanged": "已切换语言",
+
+  "homeAddress": "主页地址",
+  "homeSaved": "已保存主页",
+
+  "clearBrowsingData": "清除浏览数据",
+  "clearBrowsingDataSubtitle": "清除历史记录、下载列表、Cookie 与缓存",
+  "clearBrowsingDataTitle": "清除浏览数据",
+  "clearBrowsingDataMessage": "将清除历史记录、下载列表、Cookie 与缓存，确定继续吗？",
+  "browsingDataCleared": "浏览数据已清除",
+
+  "aboutVersion": "版本 1.1.0 · 基于 Flutter + InAppWebView",
+
+  "privateSearchTitle": "私密搜索",
+  "privateSearchHint": "私密搜索",
+  "privateSearchBanner": "私密模式 · 不留下记录",
+  "privateSearchEmpty": "私密搜索：查询不会写入历史记录，也不会保存在本机。",
+  "privateSearchUnlocked": "已解锁私密搜索"
+}

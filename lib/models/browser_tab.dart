@@ -7,7 +7,7 @@ import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 class BrowserTab {
   BrowserTab({
     required this.id,
-    this.title = '新标签页',
+    this.title = '',
     this.url = '',
     this.isIncognito = false,
     this.isLoading = false,
@@ -18,6 +18,9 @@ class BrowserTab {
   });
 
   final String id;
+
+  /// Page title. Empty until the page reports one; the UI shows a localized
+  /// "New tab" label in that case.
   String title;
   String url;
   final bool isIncognito;

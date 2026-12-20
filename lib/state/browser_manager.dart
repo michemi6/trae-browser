@@ -1,3 +1,5 @@
+import 'dart:ui' show Locale;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 
@@ -26,14 +28,21 @@ class BrowserManager extends ChangeNotifier {
   final StorageService _storage;
   final DownloadService _downloader;
 
+  /// Default engine is a privacy-focused search engine (DuckDuckGo).
   static const List<SearchEngine> searchEngines = [
+    SearchEngine('duckduckgo', 'DuckDuckGo', 'https://duckduckgo.com/?q='),
+    SearchEngine(
+        'startpage', 'Startpage', 'https://www.startpage.com/sp/search?query='),
     SearchEngine('google', 'Google', 'https://www.google.com/search?q='),
     SearchEngine('bing', 'Bing', 'https://www.bing.com/search?q='),
-    SearchEngine('duckduckgo', 'DuckDuckGo', 'https://duckduckgo.com/?q='),
     SearchEngine('baidu', '百度', 'https://www.baidu.com/s?wd='),
   ];
 
-  static const String defaultHomeUrl = 'https://www.google.com';
+  static const String defaultHomeUrl = 'https://duckduckgo.com';
+
+  /// Sentinel value meaning "follow the device language".
+  static const String systemLocaleCode = 'system';
+
   static const int _maxHistory = 1000;
 
   final List<BrowserTab> _tabs = [];
@@ -43,8 +52,13 @@ class BrowserManager extends ChangeNotifier {
   List<HistoryEntry> _history = [];
   final List<DownloadItem> _downloads = [];
 
-  String _searchEngineId = 'google';
+  String _searchEngineId = 'duckduckgo';
   String _homeUrl = defaultHomeUrl;
+  String _localeCode = systemLocaleCode;
+
+  // The hidden private-search feature is unlocked by a secret gesture and is
+  // deliberately NOT persisted, so it re-locks on every app launch.
+  bool _privateSearchUnlocked = false;
 
   // ----- Read-only views -----
   List<BrowserTab> get tabs => List.unmodifiable(_tabs);
@@ -53,6 +67,12 @@ class BrowserManager extends ChangeNotifier {
   List<DownloadItem> get downloads => List.unmodifiable(_downloads);
   String get homeUrl => _homeUrl;
   String get searchEngineId => _searchEngineId;
+  String get localeCode => _localeCode;
+  bool get privateSearchUnlocked => _privateSearchUnlocked;
+
+  /// The [Locale] to force, or null to follow the device language.
+  Locale? get locale =>
+      _localeCode == systemLocaleCode ? null : Locale(_localeCode);
 
   SearchEngine get searchEngine => searchEngines.firstWhere(
         (e) => e.id == _searchEngineId,
@@ -73,8 +93,9 @@ class BrowserManager extends ChangeNotifier {
     _bookmarks = await _storage.loadBookmarks();
     _history = await _storage.loadHistory();
     _downloads.addAll(await _storage.loadDownloads());
-    _searchEngineId = (await _storage.loadSearchEngine()) ?? 'google';
+    _searchEngineId = (await _storage.loadSearchEngine()) ?? 'duckduckgo';
     _homeUrl = (await _storage.loadHomeUrl()) ?? defaultHomeUrl;
+    _localeCode = (await _storage.loadLocaleCode()) ?? systemLocaleCode;
     newTab(notify: false);
     notifyListeners();
   }
@@ -198,7 +219,7 @@ class BrowserManager extends ChangeNotifier {
 
   /// Resolves user input (URL or search query) and loads it in the active tab.
   Future<void> navigate(String input) async {
-    final url = _resolveInput(input);
+    final url = resolveInput(input);
     if (url == null) return;
     await loadInActiveTab(url);
   }
@@ -268,7 +289,9 @@ class BrowserManager extends ChangeNotifier {
     tab.canGoForward = await controller.canGoForward();
   }
 
-  String? _resolveInput(String raw) {
+  /// Turns raw input into a URL: passes through real URLs, otherwise searches
+  /// with the active engine. Shared with the private-search screen.
+  String? resolveInput(String raw) {
     final text = raw.trim();
     if (text.isEmpty) return null;
 
@@ -422,6 +445,20 @@ class BrowserManager extends ChangeNotifier {
   Future<void> setHomeUrl(String url) async {
     _homeUrl = url.trim().isEmpty ? defaultHomeUrl : url.trim();
     await _storage.saveHomeUrl(_homeUrl);
+    notifyListeners();
+  }
+
+  /// Sets the UI language. Use [systemLocaleCode] to follow the device.
+  Future<void> setLocaleCode(String code) async {
+    _localeCode = code;
+    await _storage.saveLocaleCode(code);
+    notifyListeners();
+  }
+
+  /// Reveals the hidden private-search entry (not persisted).
+  void unlockPrivateSearch() {
+    if (_privateSearchUnlocked) return;
+    _privateSearchUnlocked = true;
     notifyListeners();
   }
 

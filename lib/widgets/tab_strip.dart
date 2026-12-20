@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../l10n/app_localizations.dart';
 import '../state/browser_manager.dart';
 
 /// Horizontally scrollable strip of open tabs plus a "new tab" button.
@@ -12,6 +13,7 @@ class TabStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     final manager = context.watch<BrowserManager>();
     final tabs = manager.tabs;
+    final l10n = AppLocalizations.of(context);
 
     return SizedBox(
       height: 40,
@@ -24,7 +26,7 @@ class TabStrip extends StatelessWidget {
           if (index == tabs.length) {
             return ActionChip(
               avatar: const Icon(Icons.add, size: 16),
-              label: const Text('新标签页'),
+              label: Text(l10n.newTab),
               onPressed: () => manager.newTab(),
             );
           }
@@ -40,7 +42,7 @@ class TabStrip extends StatelessWidget {
             label: SizedBox(
               width: 120,
               child: Text(
-                tab.title.isEmpty ? '新标签页' : tab.title,
+                tab.title.isEmpty ? l10n.newTab : tab.title,
                 overflow: TextOverflow.ellipsis,
               ),
             ),

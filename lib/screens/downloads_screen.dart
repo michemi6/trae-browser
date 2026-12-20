@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:provider/provider.dart';
 
+import '../l10n/app_localizations.dart';
 import '../models/download_item.dart';
 import '../state/browser_manager.dart';
 import '../utils/helpers.dart';
@@ -15,21 +16,22 @@ class DownloadsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final manager = context.watch<BrowserManager>();
     final downloads = manager.downloads;
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('下载内容'),
+        title: Text(l10n.downloads),
         actions: [
           if (downloads.isNotEmpty)
             IconButton(
-              tooltip: '清除列表',
+              tooltip: l10n.clearList,
               icon: const Icon(Icons.delete_sweep_outlined),
               onPressed: () => manager.clearDownloads(),
             ),
         ],
       ),
       body: downloads.isEmpty
-          ? const EmptyState(icon: Icons.download_outlined, message: '暂无下载')
+          ? EmptyState(icon: Icons.download_outlined, message: l10n.noDownloads)
           : ListView.separated(
               itemCount: downloads.length,
               separatorBuilder: (_, __) => const Divider(height: 1),
@@ -42,18 +44,18 @@ class DownloadsScreen extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  subtitle: _subtitle(context, item),
+                  subtitle: _subtitle(context, l10n, item),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (item.status == DownloadStatus.completed)
                         IconButton(
-                          tooltip: '打开',
+                          tooltip: l10n.open,
                           icon: const Icon(Icons.open_in_new),
-                          onPressed: () => _open(context, item),
+                          onPressed: () => _open(context, l10n, item),
                         ),
                       IconButton(
-                        tooltip: '删除',
+                        tooltip: l10n.delete,
                         icon: const Icon(Icons.close),
                         onPressed: () => manager.removeDownload(item.id),
                       ),
@@ -65,7 +67,11 @@ class DownloadsScreen extends StatelessWidget {
     );
   }
 
-  Widget _subtitle(BuildContext context, DownloadItem item) {
+  Widget _subtitle(
+    BuildContext context,
+    AppLocalizations l10n,
+    DownloadItem item,
+  ) {
     switch (item.status) {
       case DownloadStatus.running:
         return Column(
@@ -87,16 +93,18 @@ class DownloadsScreen extends StatelessWidget {
         );
       case DownloadStatus.failed:
         return Text(
-          '下载失败${item.error == null ? '' : '：${item.error}'}',
+          item.error == null
+              ? l10n.downloadFailed
+              : l10n.downloadFailedWithError(item.error!),
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(color: Theme.of(context).colorScheme.error),
         );
       case DownloadStatus.canceled:
-        return const Text('已取消');
+        return Text(l10n.canceled);
       case DownloadStatus.completed:
         return Text(
-          item.totalBytes > 0 ? formatBytes(item.totalBytes) : '已完成',
+          item.totalBytes > 0 ? formatBytes(item.totalBytes) : l10n.completed,
           style: Theme.of(context).textTheme.bodySmall,
         );
     }
@@ -120,7 +128,11 @@ class DownloadsScreen extends StatelessWidget {
     }
   }
 
-  Future<void> _open(BuildContext context, DownloadItem item) async {
+  Future<void> _open(
+    BuildContext context,
+    AppLocalizations l10n,
+    DownloadItem item,
+  ) async {
     final path = item.filePath;
     if (path == null || path.isEmpty) return;
     final messenger = ScaffoldMessenger.of(context);
@@ -128,12 +140,12 @@ class DownloadsScreen extends StatelessWidget {
       final result = await OpenFilex.open(path);
       if (result.type != ResultType.done) {
         messenger.showSnackBar(
-          SnackBar(content: Text('无法打开该文件：${result.message}')),
+          SnackBar(content: Text(l10n.cannotOpenFile(result.message))),
         );
       }
     } catch (e) {
       messenger.showSnackBar(
-        SnackBar(content: Text('无法打开该文件：$e')),
+        SnackBar(content: Text(l10n.cannotOpenFile('$e'))),
       );
     }
   }

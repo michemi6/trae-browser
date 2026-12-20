@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/app_localizations.dart';
+
 /// The address / search field in the app bar.
 ///
 /// Keeps its own [TextEditingController] and re-syncs from the active tab
@@ -87,10 +89,10 @@ class _UrlBarState extends State<UrlBar> {
                 _focusNode.unfocus();
                 widget.onSubmitted(value);
               },
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 isCollapsed: true,
                 border: InputBorder.none,
-                hintText: '搜索或输入网址',
+                hintText: AppLocalizations.of(context).searchOrEnterUrl,
               ),
               style: theme.textTheme.bodyMedium,
             ),

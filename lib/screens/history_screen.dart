@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../l10n/app_localizations.dart';
 import '../state/browser_manager.dart';
 import '../utils/helpers.dart';
 import '../widgets/empty_state.dart';
@@ -14,25 +15,26 @@ class HistoryScreen extends StatelessWidget {
     final manager = context.watch<BrowserManager>();
     final entries = manager.history;
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('历史记录'),
+        title: Text(l10n.history),
         actions: [
           if (entries.isNotEmpty)
             IconButton(
-              tooltip: '清除全部',
+              tooltip: l10n.clearAll,
               icon: const Icon(Icons.delete_sweep_outlined),
               onPressed: () => _confirmClear(context, manager),
             ),
         ],
       ),
       body: entries.isEmpty
-          ? const EmptyState(icon: Icons.history, message: '暂无历史记录')
+          ? EmptyState(icon: Icons.history, message: l10n.noHistory)
           : ListView(
               children: [
                 for (var i = 0; i < entries.length; i++)
-                  ..._buildEntry(context, manager, theme, i),
+                  ..._buildEntry(context, manager, theme, l10n, i),
               ],
             ),
     );
@@ -43,6 +45,7 @@ class HistoryScreen extends StatelessWidget {
     BuildContext context,
     BrowserManager manager,
     ThemeData theme,
+    AppLocalizations l10n,
     int index,
   ) {
     final entry = manager.history[index];
@@ -55,7 +58,8 @@ class HistoryScreen extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
           child: Text(
-            dayLabel(entry.visitedAt),
+            dayLabel(entry.visitedAt,
+                today: l10n.today, yesterday: l10n.yesterday),
             style: theme.textTheme.labelLarge
                 ?.copyWith(color: theme.colorScheme.primary),
           ),
@@ -92,19 +96,20 @@ class HistoryScreen extends StatelessWidget {
     BuildContext context,
     BrowserManager manager,
   ) async {
+    final l10n = AppLocalizations.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('清除历史记录'),
-        content: const Text('确定要清除全部浏览历史吗？此操作无法撤销。'),
+        title: Text(l10n.clearHistoryTitle),
+        content: Text(l10n.clearHistoryMessage),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('取消'),
+            child: Text(l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('清除'),
+            child: Text(l10n.clear),
           ),
         ],
       ),

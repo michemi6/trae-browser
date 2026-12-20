@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../l10n/app_localizations.dart';
 import '../state/browser_manager.dart';
 import '../widgets/empty_state.dart';
 
@@ -12,11 +13,12 @@ class BookmarksScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final manager = context.watch<BrowserManager>();
     final bookmarks = manager.bookmarks;
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('书签')),
+      appBar: AppBar(title: Text(l10n.bookmarks)),
       body: bookmarks.isEmpty
-          ? const EmptyState(icon: Icons.star_border, message: '还没有书签')
+          ? EmptyState(icon: Icons.star_border, message: l10n.noBookmarks)
           : ListView.separated(
               itemCount: bookmarks.length,
               separatorBuilder: (_, __) => const Divider(height: 1),
@@ -39,7 +41,7 @@ class BookmarksScreen extends StatelessWidget {
                     manager.loadInActiveTab(bookmark.url);
                   },
                   trailing: IconButton(
-                    tooltip: '删除',
+                    tooltip: l10n.delete,
                     icon: const Icon(Icons.delete_outline),
                     onPressed: () => manager.removeBookmark(bookmark.id),
                   ),
