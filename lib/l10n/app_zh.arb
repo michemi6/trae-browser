@@ -63,6 +63,7 @@
   "languageChanged": "已切换语言",
 
   "homeAddress": "主页地址",
+  "homeHint": "留空则使用内置起始页",
   "homeSaved": "已保存主页",
 
   "clearBrowsingData": "清除浏览数据",
@@ -71,11 +72,11 @@
   "clearBrowsingDataMessage": "将清除历史记录、下载列表、Cookie 与缓存，确定继续吗？",
   "browsingDataCleared": "浏览数据已清除",
 
-  "aboutVersion": "版本 1.1.0 · 基于 Flutter + InAppWebView",
+  "aboutVersion": "版本 1.2.0 · 基于 Flutter + InAppWebView",
 
   "privateSearchTitle": "私密搜索",
   "privateSearchHint": "私密搜索",
-  "privateSearchBanner": "私密模式 · 不留下记录",
-  "privateSearchEmpty": "私密搜索：查询不会写入历史记录，也不会保存在本机。",
-  "privateSearchUnlocked": "已解锁私密搜索"
+  "privateSearchBanner": "私密搜索 · 独立于无痕模式 · 不保存任何数据",
+  "privateSearchEmpty":
+      "独立的私密搜索，不保存历史记录与 Cookie，与无痕标签页不同。"
 }

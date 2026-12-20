@@ -10,6 +10,7 @@ import '../widgets/url_bar.dart';
 import 'bookmarks_screen.dart';
 import 'downloads_screen.dart';
 import 'history_screen.dart';
+import 'private_search_screen.dart';
 import 'settings_screen.dart';
 
 /// The main browser window: app bar with URL field, tab strip, one web view per
@@ -198,6 +199,14 @@ class _BrowserScreenState extends State<BrowserScreen> {
               },
             ),
             ListTile(
+              leading: const Icon(Icons.lock_outline),
+              title: Text(l10n.privateSearchTitle),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                _push(const PrivateSearchScreen());
+              },
+            ),
+            ListTile(
               leading: const Icon(Icons.star_border),
               title: Text(l10n.bookmarks),
               onTap: () {
@@ -293,6 +302,14 @@ class _AppDrawer extends StatelessWidget {
             onTap: () {
               Navigator.pop(context);
               manager.newTab(incognito: true);
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.lock_outline),
+            title: Text(l10n.privateSearchTitle),
+            onTap: () {
+              Navigator.pop(context);
+              onOpen(const PrivateSearchScreen());
             },
           ),
           const Divider(),

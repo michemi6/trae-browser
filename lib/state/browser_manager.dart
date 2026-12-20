@@ -28,17 +28,29 @@ class BrowserManager extends ChangeNotifier {
   final StorageService _storage;
   final DownloadService _downloader;
 
-  /// Default engine is a privacy-focused search engine (DuckDuckGo).
+  /// Default engine is a privacy-focused search engine (DuckDuckGo). The
+  /// `lite` endpoint is used because it is a lightweight, server-rendered page
+  /// that loads reliably inside a WebView (the JS-heavy homepage often hangs).
   static const List<SearchEngine> searchEngines = [
-    SearchEngine('duckduckgo', 'DuckDuckGo', 'https://duckduckgo.com/?q='),
     SearchEngine(
-        'startpage', 'Startpage', 'https://www.startpage.com/sp/search?query='),
+        'duckduckgo', 'DuckDuckGo', 'https://lite.duckduckgo.com/lite/?q='),
+    SearchEngine('mojeek', 'Mojeek', 'https://www.mojeek.com/search?q='),
     SearchEngine('google', 'Google', 'https://www.google.com/search?q='),
     SearchEngine('bing', 'Bing', 'https://www.bing.com/search?q='),
     SearchEngine('baidu', '百度', 'https://www.baidu.com/s?wd='),
   ];
 
-  static const String defaultHomeUrl = 'https://duckduckgo.com';
+  /// The engine always used by Private Search mode, independent of the engine
+  /// chosen for normal browsing.
+  static const SearchEngine privacyEngine = SearchEngine(
+      'duckduckgo_private', 'DuckDuckGo', 'https://lite.duckduckgo.com/lite/?q=');
+
+  /// Placeholder URL loaded for an empty tab; loading it reveals the in-app
+  /// start page instead of a web page.
+  static const String newTabUrl = 'about:blank';
+
+  /// An empty home means "use the built-in start page".
+  static const String defaultHomeUrl = '';
 
   /// Sentinel value meaning "follow the device language".
   static const String systemLocaleCode = 'system';
@@ -56,10 +68,6 @@ class BrowserManager extends ChangeNotifier {
   String _homeUrl = defaultHomeUrl;
   String _localeCode = systemLocaleCode;
 
-  // The hidden private-search feature is unlocked by a secret gesture and is
-  // deliberately NOT persisted, so it re-locks on every app launch.
-  bool _privateSearchUnlocked = false;
-
   // ----- Read-only views -----
   List<BrowserTab> get tabs => List.unmodifiable(_tabs);
   List<Bookmark> get bookmarks => List.unmodifiable(_bookmarks);
@@ -68,7 +76,6 @@ class BrowserManager extends ChangeNotifier {
   String get homeUrl => _homeUrl;
   String get searchEngineId => _searchEngineId;
   String get localeCode => _localeCode;
-  bool get privateSearchUnlocked => _privateSearchUnlocked;
 
   /// The [Locale] to force, or null to follow the device language.
   Locale? get locale =>
@@ -93,7 +100,10 @@ class BrowserManager extends ChangeNotifier {
     _bookmarks = await _storage.loadBookmarks();
     _history = await _storage.loadHistory();
     _downloads.addAll(await _storage.loadDownloads());
-    _searchEngineId = (await _storage.loadSearchEngine()) ?? 'duckduckgo';
+    final storedEngine = await _storage.loadSearchEngine();
+    _searchEngineId = searchEngines.any((e) => e.id == storedEngine)
+        ? storedEngine!
+        : searchEngines.first.id;
     _homeUrl = (await _storage.loadHomeUrl()) ?? defaultHomeUrl;
     _localeCode = (await _storage.loadLocaleCode()) ?? systemLocaleCode;
     newTab(notify: false);
@@ -161,7 +171,7 @@ class BrowserManager extends ChangeNotifier {
     tab.isLoading = true;
     tab.progress = 0;
     tab.lastError = null;
-    if (url != null) tab.url = url.toString();
+    if (url != null && !_isBlank(url.toString())) tab.url = url.toString();
     notifyListeners();
   }
 
@@ -170,17 +180,18 @@ class BrowserManager extends ChangeNotifier {
     if (tab == null) return;
     tab.isLoading = false;
     tab.progress = 1;
-    if (url != null) tab.url = url.toString();
+    final raw = url?.toString() ?? '';
+    if (raw.isNotEmpty && !_isBlank(raw)) tab.url = raw;
     await _refreshNav(tab);
 
     final title = await tab.controller?.getTitle();
-    if (title != null && title.isNotEmpty) {
+    if (title != null && title.isNotEmpty && !_isBlank(tab.url)) {
       tab.title = title;
-    } else if (url != null && url.host.isNotEmpty) {
+    } else if (url != null && url.host.isNotEmpty && !_isBlank(raw)) {
       tab.title = url.host;
     }
 
-    if (!tab.isIncognito && url != null && _isWebUrl(tab.url)) {
+    if (!tab.isIncognito && raw.isNotEmpty && !_isBlank(raw) && _isWebUrl(tab.url)) {
       await _recordHistory(tab.title, tab.url);
     }
     notifyListeners();
@@ -203,7 +214,9 @@ class BrowserManager extends ChangeNotifier {
   void onUrlChanged(String tabId, WebUri? url) {
     final tab = _findTab(tabId);
     if (tab == null || url == null) return;
-    tab.url = url.toString();
+    final value = url.toString();
+    if (_isBlank(value)) return;
+    tab.url = value;
     notifyListeners();
   }
 
@@ -238,7 +251,26 @@ class BrowserManager extends ChangeNotifier {
     newTab(url: url, incognito: incognito);
   }
 
-  Future<void> goHome() => loadInActiveTab(_homeUrl);
+  /// Returns to the start page, or to the user's home URL when one is set.
+  Future<void> goHome() async {
+    final tab = activeTab;
+    if (tab == null) return;
+    if (_homeUrl.isEmpty) {
+      // Empty home -> show the built-in start page.
+      tab
+        ..url = ''
+        ..isLoading = false
+        ..progress = 0
+        ..lastError = null
+        ..canGoBack = false
+        ..canGoForward = false;
+      notifyListeners();
+      await tab.controller
+          ?.loadUrl(urlRequest: URLRequest(url: WebUri(newTabUrl)));
+      return;
+    }
+    await loadInActiveTab(_homeUrl);
+  }
 
   Future<void> goBack() => _traverse(back: true);
   Future<void> goForward() => _traverse(back: false);
@@ -290,8 +322,8 @@ class BrowserManager extends ChangeNotifier {
   }
 
   /// Turns raw input into a URL: passes through real URLs, otherwise searches
-  /// with the active engine. Shared with the private-search screen.
-  String? resolveInput(String raw) {
+  /// with [engine] (defaults to the active engine). Shared with Private Search.
+  String? resolveInput(String raw, {SearchEngine? engine}) {
     final text = raw.trim();
     if (text.isEmpty) return null;
 
@@ -307,8 +339,11 @@ class BrowserManager extends ChangeNotifier {
       return 'https://$text';
     }
     final query = Uri.encodeComponent(text);
-    return '${searchEngine.queryPrefix}$query';
+    return '${(engine ?? searchEngine).queryPrefix}$query';
   }
+
+  bool _isBlank(String url) =>
+      url.isEmpty || url == newTabUrl || url == 'about:blank';
 
   bool _isWebUrl(String url) =>
       url.startsWith('http://') || url.startsWith('https://');
@@ -452,13 +487,6 @@ class BrowserManager extends ChangeNotifier {
   Future<void> setLocaleCode(String code) async {
     _localeCode = code;
     await _storage.saveLocaleCode(code);
-    notifyListeners();
-  }
-
-  /// Reveals the hidden private-search entry (not persisted).
-  void unlockPrivateSearch() {
-    if (_privateSearchUnlocked) return;
-    _privateSearchUnlocked = true;
     notifyListeners();
   }
 

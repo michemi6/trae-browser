@@ -63,6 +63,7 @@
   "languageChanged": "Idioma actualizado",
 
   "homeAddress": "Dirección de la página de inicio",
+  "homeHint": "Déjalo vacío para usar la página de inicio integrada",
   "homeSaved": "Página de inicio guardada",
 
   "clearBrowsingData": "Borrar datos de navegación",
@@ -72,12 +73,12 @@
       "Se borrarán el historial, la lista de descargas, las cookies y la caché. ¿Continuar?",
   "browsingDataCleared": "Datos de navegación borrados",
 
-  "aboutVersion": "Versión 1.1.0 · Hecho con Flutter + InAppWebView",
+  "aboutVersion": "Versión 1.2.0 · Hecho con Flutter + InAppWebView",
 
   "privateSearchTitle": "Búsqueda privada",
   "privateSearchHint": "Buscar de forma privada",
-  "privateSearchBanner": "Modo privado · no se guarda nada",
+  "privateSearchBanner":
+      "Búsqueda privada · independiente del Incógnito · no se guarda nada",
   "privateSearchEmpty":
-      "Búsqueda privada. Las consultas no se guardan en el historial ni en este dispositivo.",
-  "privateSearchUnlocked": "Búsqueda privada desbloqueada"
+      "Una búsqueda privada independiente que no guarda historial ni cookies y que no es lo mismo que una pestaña de incógnito."
 }

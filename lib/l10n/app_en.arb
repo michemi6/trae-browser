@@ -73,6 +73,7 @@
   "languageChanged": "Language updated",
 
   "homeAddress": "Home page address",
+  "homeHint": "Leave empty to use the built-in start page",
   "homeSaved": "Home page saved",
 
   "clearBrowsingData": "Clear browsing data",
@@ -82,12 +83,12 @@
       "This will clear history, the downloads list, cookies and cache. Continue?",
   "browsingDataCleared": "Browsing data cleared",
 
-  "aboutVersion": "Version 1.1.0 · Built with Flutter + InAppWebView",
+  "aboutVersion": "Version 1.2.0 · Built with Flutter + InAppWebView",
 
   "privateSearchTitle": "Private Search",
   "privateSearchHint": "Search privately",
-  "privateSearchBanner": "Private mode · nothing is saved",
+  "privateSearchBanner":
+      "Private Search · independent of Incognito · nothing is saved",
   "privateSearchEmpty":
-      "Private search. Queries are not written to history and are not kept on this device.",
-  "privateSearchUnlocked": "Private search unlocked"
+      "A separate private search that keeps no history and no cookies, and is not the same as an Incognito tab."
 }

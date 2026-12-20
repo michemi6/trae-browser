@@ -6,9 +6,6 @@ import '../state/browser_manager.dart';
 import 'private_search_screen.dart';
 
 /// Search engine / home page / language / privacy settings.
-///
-/// Also hosts the hidden gesture: tapping the duck icon three times unlocks the
-/// private-search screen.
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
 
@@ -19,11 +16,6 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   final TextEditingController _homeController = TextEditingController();
   bool _initialised = false;
-
-  // Triple-tap detection for the secret duck icon.
-  static const Duration _tapWindow = Duration(milliseconds: 1200);
-  int _duckTaps = 0;
-  DateTime? _lastDuckTap;
 
   @override
   void didChangeDependencies() {
@@ -53,14 +45,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
           _sectionHeader(theme, l10n.searchEngineSection),
           for (final engine in BrowserManager.searchEngines)
             ListTile(
-              leading: engine.id == 'duckduckgo'
-                  ? _duckTrigger(manager)
-                  : const Icon(Icons.search, size: 20),
               title: Text(engine.label),
               trailing: manager.searchEngineId == engine.id
                   ? Icon(Icons.check, color: theme.colorScheme.primary)
                   : null,
               onTap: () => manager.setSearchEngine(engine.id),
+            ),
+          const Divider(),
+          _sectionHeader(theme, l10n.languageSection),
+          for (final option in _languageOptions)
+            ListTile(
+              title: Text(option.label(l10n)),
+              trailing: manager.localeCode == option.code
+                  ? Icon(Icons.check, color: theme.colorScheme.primary)
+                  : null,
+              onTap: () => _setLanguage(manager, option.code),
             ),
           const Divider(),
           _sectionHeader(theme, l10n.homeSection),
@@ -71,6 +70,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               keyboardType: TextInputType.url,
               decoration: InputDecoration(
                 labelText: l10n.homeAddress,
+                helperText: l10n.homeHint,
                 border: const OutlineInputBorder(),
                 prefixIcon: const Icon(Icons.home_outlined),
               ),
@@ -89,34 +89,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
           const Divider(),
-          _sectionHeader(theme, l10n.languageSection),
-          for (final option in _languageOptions)
-            ListTile(
-              title: Text(option.label(l10n)),
-              trailing: manager.localeCode == option.code
-                  ? Icon(Icons.check, color: theme.colorScheme.primary)
-                  : null,
-              onTap: () => _setLanguage(manager, option.code),
-            ),
-          const Divider(),
           _sectionHeader(theme, l10n.privacySection),
+          ListTile(
+            leading: Icon(Icons.lock_outline, color: theme.colorScheme.primary),
+            title: Text(l10n.privateSearchTitle),
+            subtitle: Text(l10n.privateSearchBanner),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const PrivateSearchScreen()),
+            ),
+          ),
           ListTile(
             leading: const Icon(Icons.cleaning_services_outlined),
             title: Text(l10n.clearBrowsingData),
             subtitle: Text(l10n.clearBrowsingDataSubtitle),
             onTap: () => _confirmClear(context, manager),
           ),
-          if (manager.privateSearchUnlocked)
-            ListTile(
-              leading: Icon(Icons.lock_outline,
-                  color: theme.colorScheme.primary),
-              title: Text(l10n.privateSearchTitle),
-              subtitle: Text(l10n.privateSearchBanner),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const PrivateSearchScreen()),
-              ),
-            ),
           const Divider(),
           _sectionHeader(theme, l10n.aboutSection),
           ListTile(
@@ -128,42 +116,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ],
       ),
     );
-  }
-
-  /// The DuckDuckGo mascot. Three quick taps reveal the private-search entry.
-  Widget _duckTrigger(BrowserManager manager) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () => _onDuckTap(manager),
-      child: const SizedBox(
-        width: 40,
-        height: 40,
-        child: Center(
-          child: Text('🦆', style: TextStyle(fontSize: 22)),
-        ),
-      ),
-    );
-  }
-
-  void _onDuckTap(BrowserManager manager) {
-    final now = DateTime.now();
-    if (_lastDuckTap == null || now.difference(_lastDuckTap!) > _tapWindow) {
-      _duckTaps = 0;
-    }
-    _lastDuckTap = now;
-    _duckTaps++;
-
-    if (_duckTaps >= 3) {
-      _duckTaps = 0;
-      _lastDuckTap = null;
-      if (!manager.privateSearchUnlocked) {
-        manager.unlockPrivateSearch();
-      }
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).privateSearchUnlocked)),
-      );
-    }
   }
 
   Future<void> _setLanguage(BrowserManager manager, String code) async {
@@ -234,8 +186,7 @@ class _LanguageOption {
 }
 
 const List<_LanguageOption> _languageOptions = [
-  _LanguageOption(BrowserManager.systemLocaleCode,
-      _systemLabel),
+  _LanguageOption(BrowserManager.systemLocaleCode, _systemLabel),
   _LanguageOption('en', _englishLabel),
   _LanguageOption('zh', _chineseLabel),
   _LanguageOption('es', _spanishLabel),

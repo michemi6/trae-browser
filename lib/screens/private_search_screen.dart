@@ -7,12 +7,12 @@ import '../l10n/app_localizations.dart';
 import '../state/browser_manager.dart';
 import '../widgets/empty_state.dart';
 
-/// The hidden "private search" screen, revealed by tapping the duck icon three
-/// times in Settings.
+/// A dedicated Private Search screen, reachable from the Settings, the menu and
+/// the drawer (a regular option, not a hidden one).
 ///
-/// It runs its own [InAppWebView] that is **not** attached to any tab, so the
-/// searches performed here are never written to the app's browsing history or
-/// the downloads list. A fresh, incognito engine store is used for the session.
+/// It is intentionally different from an Incognito tab: it always uses the
+/// privacy engine, runs its own [InAppWebView] that is **not** attached to any
+/// tab, and never writes to the app's browsing history or downloads list.
 class PrivateSearchScreen extends StatefulWidget {
   const PrivateSearchScreen({super.key});
 
@@ -22,6 +22,7 @@ class PrivateSearchScreen extends StatefulWidget {
 
 class _PrivateSearchScreenState extends State<PrivateSearchScreen> {
   final TextEditingController _controller = TextEditingController();
+  InAppWebViewController? _webController;
   String _currentUrl = '';
   bool _isLoading = false;
 
@@ -33,13 +34,23 @@ class _PrivateSearchScreenState extends State<PrivateSearchScreen> {
 
   void _search(String raw) {
     final manager = context.read<BrowserManager>();
-    final url = manager.resolveInput(raw);
+    // Always use the dedicated privacy engine here, never the normal engine.
+    final url =
+        manager.resolveInput(raw, engine: BrowserManager.privacyEngine);
     if (url == null) return;
     FocusScope.of(context).unfocus();
-    setState(() {
-      _currentUrl = url;
-      _isLoading = true;
-    });
+
+    final controller = _webController;
+    if (controller == null) {
+      // The web view is created lazily on the first search.
+      setState(() {
+        _currentUrl = url;
+        _isLoading = true;
+      });
+    } else {
+      setState(() => _isLoading = true);
+      controller.loadUrl(urlRequest: URLRequest(url: WebUri(url)));
+    }
   }
 
   @override
@@ -108,6 +119,8 @@ class _PrivateSearchScreenState extends State<PrivateSearchScreen> {
                       mediaPlaybackRequiresUserGesture: false,
                       supportZoom: true,
                     ),
+                    onWebViewCreated: (controller) =>
+                        _webController = controller,
                     onLoadStart: (controller, url) {
                       if (url != null) _controller.text = url.toString();
                       if (mounted) setState(() => _isLoading = true);
