@@ -37,7 +37,10 @@ bash tools/scaffold_android.sh
 # 2. Fetch packages.
 flutter pub get
 
-# 3. Build.
+# 3. Patch the InAppWebView Gradle file for Android Gradle Plugin 8.7+.
+bash tools/patch_inappwebview.sh
+
+# 4. Build.
 flutter build apk --release
 ```
 
