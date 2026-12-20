@@ -1,0 +1,36 @@
+name: trae_browser
+description: An Android web browser built with Flutter.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  # Embedded web view engine (Android).
+  flutter_inappwebview: ^6.0.0
+  # App state management.
+  provider: ^6.1.2
+  # Persistent storage for bookmarks / history / downloads / settings.
+  shared_preferences: ^2.3.2
+  # Cross-platform app data directory lookup.
+  path_provider: ^2.1.4
+  # HTTP client used by the in-app download manager.
+  http: ^1.2.2
+  # Path joining helpers.
+  path: ^1.9.0
+  # Hand external links (tel:, mailto:, ...) to the system.
+  url_launcher: ^6.3.0
+  # Open downloaded files via a content:// URI (required on Android 7+).
+  open_filex: ^4.3.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
